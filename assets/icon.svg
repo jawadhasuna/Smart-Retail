@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Smart Retail">
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="#257de0"/>
+  <path d="M22 28 C22 11 42 11 42 28" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M13 27 H51 L46.5 49 H17.5 Z" fill="#ffffff" stroke="#ffffff" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M24.5 38 L30 43.5 L40.5 32.5" fill="none" stroke="#257de0" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
