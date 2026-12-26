@@ -3,7 +3,7 @@
 Five AI agents check a self-scan shopping basket and tell the cashier what to do:
 **pass**, **spot check** or **re-scan**, with the reason.
 
-**Live: [smartretails.vercel.app](https://smartretails.vercel.app)** · Streamlit app: [jawadretail.streamlit.app](https://jawadretail.streamlit.app)
+**Live: [smartretails.vercel.app](https://smartretails.vercel.app)** · Streamlit app: [smartretails.streamlit.app](https://smartretails.streamlit.app)
 
 A Data Mining course project. Customers scan items on their phone while they shop.
 Instead of re-scanning every trolley, the cashier is told which baskets need a check.
