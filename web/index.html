@@ -41,6 +41,10 @@
   <section>
     <h2>The agent network</h2>
     <div class="diagram"><img src="network.svg" alt="Network diagram: the basket goes through Receipt Reader, Product Matcher, Basket Miner and Risk Scorer. A basket that passes ends there. A risky basket goes on to the Cashier Advisor, which uses Gemini."></div>
+    <figure class="graph">
+      <img src="langgraph.png" width="224" height="652" alt="The same network as a graph with nodes: start, receipt_reader, product_matcher, basket_miner, risk_scorer, then two dashed paths. The path named done goes to the end. The path named advise goes to cashier_advisor and then to the end.">
+      <figcaption>The same network, drawn by LangGraph from our code. The dashed lines are the two paths after the Risk Scorer.</figcaption>
+    </figure>
   </section>
 
   <section>
