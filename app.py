@@ -43,6 +43,15 @@ removed = st.slider("Items scanned, then removed", 0, 5, sample_removed, key="re
 
 st.header("2. The agents")
 
+inputs = (receipt, member, minutes, removed)
+feedback = st.session_state.setdefault("feedback", {"right": 0, "wrong": 0})
+
+
+def vote(answer):
+    feedback[answer] += 1
+    st.session_state["voted"] = True
+
+
 if st.button("Run the agents", type="primary"):
     basket = {"receipt": receipt, "member": member, "minutes": minutes, "removed": removed}
     ran = []
@@ -50,6 +59,13 @@ if st.button("Run the agents", type="primary"):
         for agent, output in step.items():      # each step is one agent and what it added
             ran.append(agent)
             basket.update(output)
+    # keep the result, so it stays on screen when a feedback button is pressed
+    st.session_state["result"] = (inputs, basket, ran)
+    st.session_state["voted"] = False
+
+result = st.session_state.get("result")
+if result and result[0] == inputs:      # show the result only for the basket on screen
+    basket, ran = result[1], result[2]
     st.caption("Agents that ran: " + " → ".join(ran))
 
     st.subheader("Agent 1: Receipt Reader")
@@ -69,9 +85,12 @@ if st.button("Run the agents", type="primary"):
 
     st.subheader("Agent 4: Risk Scorer")
     st.write("Gives points for each unusual sign. 30 or more = spot check, 60 or more = re-scan.")
-    st.metric("Risk score", basket["risk"])
-    for reason in basket["reasons"]:
-        st.write("- " + reason)
+    if basket["reasons"]:
+        signs = {"Points": [f"+{points}" for points in basket["points"]], "Reason": basket["reasons"]}
+        st.dataframe(pd.DataFrame(signs), hide_index=True)
+    else:
+        st.write("No unusual sign found, so 0 points.")
+    st.metric("Risk score (total)", basket["risk"])
     if basket["decision"] == "Pass":
         st.success("✓ Pass: this basket looks normal. Let the customer go.")
     elif basket["decision"] == "Spot check":
@@ -84,6 +103,15 @@ if st.button("Run the agents", type="primary"):
         st.write("Writes a polite message for the cashier.")
         st.info(basket["advice"])
         st.caption("Written by: " + basket["written_by"])
+
+        st.subheader("Cashier feedback")
+        st.write("After checking the basket, the cashier says if the check was needed.")
+        if not st.session_state["voted"]:
+            yes, no, space = st.columns([1, 1, 2])
+            yes.button("Check was right", on_click=vote, args=("right",))
+            no.button("Check was wrong", on_click=vote, args=("wrong",))
+        st.write(f"This session: {feedback['right']} right, {feedback['wrong']} wrong.")
+        st.caption("Demo only. Clicks are not saved and the score does not learn from them.")
     else:
         st.write("Skipped. The basket passed, so the graph ended before this agent.")
 else:

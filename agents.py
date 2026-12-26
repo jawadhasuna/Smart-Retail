@@ -52,7 +52,8 @@ class Basket(TypedDict, total=False):
     items: list
     suggestions: list   # added by Basket Miner
     risk: int           # added by Risk Scorer
-    reasons: list
+    points: list        # points of each sign found
+    reasons: list       # reason of each sign found
     decision: str
     advice: str         # added by Cashier Advisor
     written_by: str
@@ -128,21 +129,22 @@ def risk_scorer(state: Basket):
     size = len(state["items"])
     usual = USUAL_SIZE.get(state["member"])
     if size == 0:
-        return {"risk": 100, "decision": "Re-scan", "reasons": ["No known item could be read from the receipt"]}
+        return {"risk": 100, "decision": "Re-scan", "points": [100],
+                "reasons": ["No known item could be read from the receipt"]}
 
-    risk, reasons = 0, []
+    signs = []      # each sign found: (points, reason)
     if state["minutes"] >= 20 and size <= 3:
-        risk += 40
-        reasons.append(f"{state['minutes']} minutes in store but only {size} item(s) scanned")
+        signs.append((40, f"{state['minutes']} minutes in store but only {size} item(s) scanned"))
     if state["removed"] >= 2:
-        risk += 30
-        reasons.append(f"{state['removed']} items were scanned and then removed")
+        signs.append((30, f"{state['removed']} items were scanned and then removed"))
     if usual and size < usual / 2:
-        risk += 20
-        reasons.append(f"Much smaller than this customer's usual basket ({usual:.1f} items)")
+        signs.append((20, f"Much smaller than this customer's usual basket ({usual:.1f} items)"))
 
+    risk = sum(points for points, reason in signs)
     decision = "Re-scan" if risk >= 60 else "Spot check" if risk >= 30 else "Pass"
-    return {"risk": risk, "reasons": reasons, "decision": decision}
+    return {"risk": risk, "decision": decision,
+            "points": [points for points, reason in signs],
+            "reasons": [reason for points, reason in signs]}
 
 
 def after_risk(state: Basket):
