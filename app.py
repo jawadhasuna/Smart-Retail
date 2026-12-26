@@ -5,8 +5,7 @@ import os
 import pandas as pd
 import streamlit as st
 
-ICON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "icon.png")
-st.set_page_config(page_title="Smart Retail", page_icon=ICON)
+st.set_page_config(page_title="Smart Retail")
 
 # The Gemini key is optional. On Streamlit Cloud it is kept in Secrets, never in the code.
 try:
@@ -16,9 +15,7 @@ except Exception:
 
 import agents   # loads the dataset and finds the Apriori rules (once)
 
-left, right = st.columns([1, 7])
-left.image(ICON, width=70)
-right.title("Smart Retail")
+st.title("Smart Retail")
 st.caption("Five AI agents check a self-scan shopping basket and tell the cashier: pass, spot check or re-scan.")
 
 
