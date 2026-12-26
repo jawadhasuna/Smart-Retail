@@ -43,13 +43,17 @@ a basket that passes stops there, and a risky basket goes on to the Cashier Advi
 | 30 to 59 | Spot check |
 | 60 or more | Re-scan |
 
-## The dataset
+## The datasets
 
 [Groceries dataset](https://www.kaggle.com/datasets/heeraldedhia/groceries-dataset) from Kaggle:
 38,765 purchases, 3,898 customers, 167 products.
 
 Cleaning: the dates were in two formats, and 759 rows were duplicates.
 After cleaning there are 38,006 rows and 14,963 baskets.
+
+A second file, `data/basket_trips.csv`, has 20,000 shopping trips with the bill and the time in store.
+These trips are **simulated** (made by a script from a real shop's product list).
+The notebook uses them in Step 6 to find three shopper groups with K-Means: quick trip, normal shop and big shop.
 
 ## Limits
 
@@ -62,10 +66,11 @@ After cleaning there are 38,006 rows and 14,963 baskets.
 
 | File | What it is |
 |---|---|
-| `analysis.ipynb` | The working, step by step (12 cells) |
+| `analysis.ipynb` | The working, step by step (16 cells) |
 | `agents.py` | The five agents and the LangGraph graph |
 | `app.py` | The Streamlit app (one page) |
-| `data/groceries.csv` | The dataset |
+| `data/groceries.csv` | The Kaggle dataset |
+| `data/basket_trips.csv` | 20,000 simulated shopping trips (used for K-Means) |
 | `requirements.txt` | The libraries |
 | `web/` | The website and the animated video (hosted on Vercel) |
 
