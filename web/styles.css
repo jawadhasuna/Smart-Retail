@@ -76,3 +76,9 @@ footer { padding-top: 26px; padding-bottom: 40px; color: var(--ink-2); font-size
   .intro p { font-size: 16px; }
   .frame iframe { height: 720px; }
 }
+
+/* ---------- diagrams ---------- */
+
+h3 { font-family: var(--display); font-size: 18px; margin: 26px 0 10px; }
+.diagram { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px; overflow-x: auto; }
+.diagram img { display: block; width: 100%; min-width: 700px; height: auto; }

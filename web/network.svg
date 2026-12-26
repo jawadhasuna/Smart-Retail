@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 390" role="img" aria-labelledby="t d"
+     font-family="'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif">
+  <title id="t">Smart Retail agent network</title>
+  <desc id="d">A basket goes through Receipt Reader, Product Matcher, Basket Miner and Risk Scorer. A basket that passes ends there. A risky basket goes on to the Cashier Advisor, which uses Gemini. Three agents use what was learned from the dataset.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#182033"/>
+    </marker>
+    <marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#5b6477"/>
+    </marker>
+  </defs>
+  <rect width="1040" height="390" fill="#ffffff"/>
+
+  <!-- what the agents learned from the dataset -->
+  <rect x="260" y="18" width="520" height="58" rx="12" fill="#eef4fc" stroke="#b9c5d8" stroke-width="1.5"/>
+  <text x="520" y="42" text-anchor="middle" font-size="15" font-weight="700" fill="#182033">Learned from the dataset (38,765 purchases)</text>
+  <text x="520" y="63" text-anchor="middle" font-size="13" fill="#5b6477">167 product names · 26 Apriori rules · each customer's usual basket size</text>
+  <g stroke="#5b6477" stroke-width="1.5" stroke-dasharray="5 4" fill="none" marker-end="url(#arrow2)">
+    <path d="M340 76 V138"/><path d="M520 76 V138"/><path d="M700 76 V138"/>
+  </g>
+  <g font-size="12.5" fill="#5b6477">
+    <text x="348" y="112">product names</text><text x="528" y="112">Apriori rules</text><text x="708" y="112">usual size</text>
+  </g>
+
+  <!-- start -->
+  <circle cx="40" cy="180" r="12" fill="#182033"/>
+  <text x="12" y="214" font-size="13" font-weight="700" fill="#182033">Basket</text>
+  <text x="12" y="238" font-size="11.5" fill="#5b6477">receipt, minutes,</text>
+  <text x="12" y="252" font-size="11.5" fill="#5b6477">removed items</text>
+
+  <!-- the main path -->
+  <g stroke="#182033" stroke-width="2" fill="none" marker-end="url(#arrow)">
+    <path d="M52 180 H78"/><path d="M240 180 H258"/><path d="M420 180 H438"/><path d="M600 180 H618"/>
+    <path d="M780 165 C 850 165, 900 112, 972 110"/>
+    <path d="M780 196 C 818 196, 812 292, 848 292"/>
+    <path d="M944 250 L983 127"/>
+  </g>
+
+  <!-- the agents -->
+  <g fill="#ffffff" stroke="#257de0" stroke-width="2">
+    <rect x="80" y="140" width="160" height="80" rx="12"/><rect x="260" y="140" width="160" height="80" rx="12"/>
+    <rect x="440" y="140" width="160" height="80" rx="12"/><rect x="620" y="140" width="160" height="80" rx="12"/>
+    <rect x="850" y="250" width="170" height="80" rx="12"/>
+  </g>
+  <g fill="#257de0">
+    <circle cx="100" cy="164" r="11"/><circle cx="280" cy="164" r="11"/><circle cx="460" cy="164" r="11"/>
+    <circle cx="640" cy="164" r="11"/><circle cx="870" cy="274" r="11"/>
+  </g>
+  <g font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">
+    <text x="100" y="168.5">1</text><text x="280" y="168.5">2</text><text x="460" y="168.5">3</text><text x="640" y="168.5">4</text><text x="870" y="278.5">5</text>
+  </g>
+  <g font-size="15" font-weight="700" fill="#182033">
+    <text x="117" y="169">Receipt Reader</text><text x="297" y="169">Product Matcher</text>
+    <text x="477" y="169">Basket Miner</text><text x="657" y="169">Risk Scorer</text><text x="887" y="279">Cashier Advisor</text>
+  </g>
+  <g font-size="12.5" fill="#5b6477">
+    <text x="94" y="192">reads the receipt</text><text x="94" y="208">regex</text>
+    <text x="274" y="192">fixes spelling</text><text x="274" y="208">Levenshtein distance</text>
+    <text x="454" y="192">items bought together</text><text x="454" y="208">Apriori rules</text>
+    <text x="634" y="192">points for 3 signs</text><text x="634" y="208">simple anomaly rules</text>
+    <text x="864" y="302">writes the message</text><text x="864" y="318">LLM</text>
+  </g>
+
+  <!-- the two paths after the Risk Scorer -->
+  <text x="822" y="122" font-size="13" font-weight="700" fill="#182033">✓ Pass</text>
+  <text x="826" y="222" font-size="13" font-weight="700" fill="#182033">◐ Spot check</text>
+  <text x="826" y="239" font-size="13" font-weight="700" fill="#182033">✕ Re-scan</text>
+
+  <!-- end -->
+  <circle cx="990" cy="110" r="14" fill="#ffffff" stroke="#182033" stroke-width="2"/><circle cx="990" cy="110" r="8" fill="#182033"/>
+  <text x="990" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="#182033">End</text>
+  <text x="990" y="70" text-anchor="middle" font-size="11.5" fill="#5b6477">cashier is told</text>
+
+  <!-- Gemini -->
+  <rect x="620" y="290" width="160" height="42" rx="10" fill="#ffffff" stroke="#5b6477" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="700" y="316" text-anchor="middle" font-size="14" font-weight="700" fill="#182033">Gemini (LLM)</text>
+  <path d="M780 314 H848" stroke="#5b6477" stroke-width="1.5" stroke-dasharray="5 4" fill="none" marker-end="url(#arrow2)"/>
+
+  <!-- notes -->
+  <text x="130" y="250" font-size="13" fill="#5b6477">Each agent adds its result to one shared basket (the LangGraph state)</text>
+  <text x="130" y="268" font-size="13" fill="#5b6477">and passes it to the next agent.</text>
+  <path d="M80 354 H120" stroke="#182033" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <text x="130" y="359" font-size="12.5" fill="#5b6477">the basket moves on (LangGraph edge)</text>
+  <path d="M380 354 H420" stroke="#5b6477" stroke-width="1.5" stroke-dasharray="5 4" fill="none" marker-end="url(#arrow2)"/>
+  <text x="430" y="359" font-size="12.5" fill="#5b6477">knowledge the agent uses</text>
+</svg>

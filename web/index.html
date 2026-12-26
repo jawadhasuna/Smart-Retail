@@ -49,6 +49,14 @@
     </ol>
     <p class="note">The agents are nodes of a LangGraph graph. After the Risk Scorer the graph picks a path:
     a basket that passes stops there, a risky one goes on to the Cashier Advisor.</p>
+    <h3>Network diagram</h3>
+    <div class="diagram"><img src="network.svg" alt="Network diagram: the basket goes through Receipt Reader, Product Matcher, Basket Miner and Risk Scorer. A basket that passes ends there. A risky basket goes on to the Cashier Advisor, which uses Gemini."></div>
+  </section>
+
+  <section>
+    <h2>Activity diagram</h2>
+    <p class="note">What happens from the moment the customer scans an item until the cashier is told what to do.</p>
+    <div class="diagram"><img src="activity.svg" alt="Activity diagram with three lanes: customer, agents and cashier. Below 30 points the customer leaves with no check. From 30 to 59 the cashier does a spot check. At 60 or more the cashier scans the whole basket again."></div>
   </section>
 
   <section>
