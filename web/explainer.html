@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Retail: how it works</title>
+<style>
+  :root {
+    --blue: #257de0; --blue-d: #1757ac; --bg: #f7f9fc; --card: #ffffff; --ink: #182033;
+    --muted: #5b6578; --line: #dbe2ee; --pass: #0aac23; --spot: #fbb315; --rescan: #dc3c3d;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; line-height: 1.45; }
+  main { max-width: 1340px; margin: 0 auto; padding: 14px 16px 30px; }
+  header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  header svg { width: 44px; height: 44px; flex: none; }
+  header h1 { font-size: 22px; margin: 0; }
+  header p { margin: 0; color: var(--muted); font-size: 14px; }
+  .grow { flex: 1; min-width: 200px; }
+  button { font: inherit; cursor: pointer; border-radius: 999px; border: 1px solid var(--line);
+           background: var(--card); color: var(--ink); padding: 7px 14px; }
+  button:hover { border-color: var(--blue); }
+  button:focus-visible { outline: 3px solid #9cc6f5; outline-offset: 2px; }
+  button.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+  .stagecard { position: relative; overflow: hidden; }
+  .hud { display: flex; gap: 8px; flex-wrap: wrap; padding: 10px 12px 0; }
+  .hud span { background: #eef3fa; border-radius: 999px; padding: 4px 12px; font-size: 14px; }
+  .hud b { font-variant-numeric: tabular-nums; }
+  #stage { display: block; width: 100%; height: auto; }
+  .lbl { font-size: 17px; fill: #4a5568; font-weight: 600; }
+  #cust, #queue use, #fx rect { will-change: transform; }
+  .leg { transform-box: fill-box; transform-origin: 50% 0; }
+  .walk .leg.l { animation: step .32s linear infinite alternate; }
+  .walk .leg.r { animation: step .32s linear infinite alternate-reverse; }
+  @keyframes step { from { transform: rotate(-20deg); } to { transform: rotate(20deg); } }
+  #bubble, #queue, #glass { transition: opacity .3s; }
+  .caption { min-height: 84px; padding: 12px 16px; border-top: 1px solid var(--line);
+             font-size: 19px; font-weight: 600; display: flex; align-items: center; }
+  .bar { height: 5px; background: #e6ecf5; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--blue); transition: width .4s linear; }
+  .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 10px 12px; }
+  .controls .sp { margin-left: auto; color: var(--muted); font-size: 14px; display: flex; gap: 6px; align-items: center; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .left { display: grid; gap: 14px; min-width: 0; }
+  #agents { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+  @media (max-width: 700px) { #agents { grid-template-columns: 1fr; } .caption { font-size: 17px; } }
+  .panel { padding: 12px 14px; }
+  .panel h2 { font-size: 16px; margin: 0 0 8px; }
+  .agent { padding: 7px 8px; border-radius: 12px; border: 2px solid transparent; opacity: .55; transition: all .25s; }
+  .agent .hd { display: flex; align-items: center; gap: 6px; }
+  .agent .n { width: 24px; height: 24px; flex: none; border-radius: 50%; background: #e6ecf5; display: grid;
+              place-items: center; font-weight: 700; font-size: 13px; }
+  .agent b { font-size: 13.5px; line-height: 1.2; }
+  .agent em { display: block; font-style: normal; color: var(--muted); font-size: 12.5px; margin: 3px 0 2px; }
+  .agent .out { font-size: 12.5px; color: var(--muted); min-height: 34px; line-height: 1.35; }
+  .agent.active { opacity: 1; border-color: var(--blue); background: #f0f6fe; }
+  .agent.active .n { background: var(--blue); color: #fff; }
+  .agent.done { opacity: 1; }
+  .agent.done .n { background: var(--ink); color: #fff; }
+  .agent.done .out { color: var(--ink); }
+  .agent.skip { opacity: 1; border: 2px dashed var(--line); }
+  .sign { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; align-items: center; padding: 5px 8px;
+          border-radius: 10px; border: 2px solid transparent; transition: all .25s; }
+  .sign .ic { width: 24px; height: 24px; border-radius: 50%; background: #e6ecf5; display: grid; place-items: center;
+              font-size: 14px; font-weight: 700; }
+  .sign small { display: block; color: var(--muted); font-size: 13px; }
+  .sign .pts { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .sign.check { border-color: var(--blue); background: #f0f6fe; }
+  .sign.hit .ic { background: var(--ink); color: #fff; }
+  .sign.hit .pts { color: var(--ink); }
+  .sign.miss { opacity: .55; }
+  .meter { position: relative; height: 22px; border-radius: 11px; overflow: hidden; margin: 14px 0 4px;
+           background: linear-gradient(90deg, #dff3e2 0 30%, #fdf0cf 30% 60%, #f8dcdc 60% 100%); }
+  .meter i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--ink); border-radius: 11px 4px 4px 11px;
+             transition: width .6s ease; }
+  .scale { position: relative; height: 18px; font-size: 12px; color: var(--muted); }
+  .scale span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .total { display: flex; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+  .total .num { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 5px 12px; font-weight: 700;
+           border: 2px solid var(--line); background: #f3f6fb; white-space: nowrap; }
+  .badge.pass { border-color: var(--pass); background: #e6f6e9; }
+  .badge.spot { border-color: var(--spot); background: #fff6dd; }
+  .badge.rescan { border-color: var(--rescan); background: #fbe7e7; }
+  .overlay { padding: 14px 16px 8px; display: none; }
+  .sum .hud, .sum #stage { display: none; }
+  .sum .overlay { display: block; }
+  .overlay .badge { padding: 2px 10px; font-size: 13.5px; }
+  .overlay h2 { margin: 0 0 4px; font-size: 19px; }
+  .overlay p { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  td.c { text-align: center; }
+  td.num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .note { color: var(--muted); font-size: 13px; margin-top: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <rect x="4" y="4" width="56" height="56" rx="14" fill="#257de0"/>
+      <path d="M22 28 C22 11 42 11 42 28" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>
+      <path d="M13 27 H51 L46.5 49 H17.5 Z" fill="#fff" stroke="#fff" stroke-width="3.4" stroke-linejoin="round"/>
+      <path d="M24.5 38 L30 43.5 L40.5 32.5" fill="none" stroke="#257de0" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="grow">
+      <h1>Smart Retail</h1>
+      <p data-ur="Ye kaise kaam karta hai: ek chhoti animated kahani" data-en="How it works: a short animated story"></p>
+    </div>
+    <button id="langUr" class="on">Roman Urdu</button>
+    <button id="langEn">English</button>
+  </header>
+
+  <div class="chips" id="chips"></div>
+
+  <div class="layout">
+  <div class="left">
+  <div class="card stagecard" id="card">
+    <div class="hud">
+      <span><span data-ur="Customer:" data-en="Customer:"></span> <b id="hName">-</b></span>
+      <span><span data-ur="Store mein waqt:" data-en="Time in store:"></span> <b id="hMin">0</b> min</span>
+      <span><span data-ur="Cart mein scan hui:" data-en="Scanned in cart:"></span> <b id="hItems">0</b></span>
+      <span><span data-ur="Scan kar ke hatayin:" data-en="Scanned, then removed:"></span> <b id="hRem">0</b></span>
+      <span><span data-ur="Aam basket:" data-en="Usual basket:"></span> <b id="hUsual">-</b></span>
+    </div>
+
+    <svg id="stage" viewBox="0 96 960 284" role="img" aria-label="A shop with shelves, a customer with a cart, and a cashier counter">
+      <defs>
+        <symbol id="person" overflow="visible">
+          <rect x="-11" y="-34" width="9" height="34" rx="4"/><rect x="2" y="-34" width="9" height="34" rx="4"/>
+          <rect x="-14" y="-82" width="28" height="52" rx="10"/>
+          <circle cx="0" cy="-97" r="15" fill="#f1c7a3"/>
+        </symbol>
+      </defs>
+      <rect width="960" height="380" fill="#eef4fc"/>
+      <rect y="330" width="960" height="50" fill="#d9e2ef"/>
+
+      <rect x="16" y="186" width="58" height="144" rx="6" fill="#fff" stroke="#b9c5d8" stroke-width="2"/>
+      <circle cx="64" cy="262" r="3" fill="#b9c5d8"/>
+      <text x="45" y="176" class="lbl" text-anchor="middle" data-ur="Andar" data-en="Entry"></text>
+
+      <g id="shelves"></g>
+
+      <use href="#person" x="852" y="330" fill="#7a8699"/>
+      <rect x="772" y="262" width="134" height="68" rx="6" fill="#fff" stroke="#b9c5d8" stroke-width="2"/>
+      <rect x="784" y="222" width="48" height="34" rx="5" id="screen" fill="#182033"/>
+      <rect x="804" y="256" width="8" height="8" fill="#182033"/>
+      <text x="808" y="246" id="screenIcon" text-anchor="middle" font-size="20" font-weight="700" fill="#fff"></text>
+      <text x="839" y="302" class="lbl" text-anchor="middle" data-ur="Counter" data-en="Counter"></text>
+      <rect x="918" y="186" width="34" height="144" rx="6" fill="#fff" stroke="#b9c5d8" stroke-width="2"/>
+      <text x="930" y="176" class="lbl" text-anchor="middle" data-ur="Bahar" data-en="Exit"></text>
+
+      <g id="queue" opacity="0">
+        <use href="#person" x="730" y="330" fill="#9aa5b8"/><use href="#person" x="676" y="330" fill="#b0b9c8"/>
+        <use href="#person" x="622" y="330" fill="#9aa5b8"/><use href="#person" x="568" y="330" fill="#b0b9c8"/>
+        <use href="#person" x="514" y="330" fill="#9aa5b8"/>
+      </g>
+
+      <g id="cust" opacity="0">
+        <rect class="leg l" x="-11" y="-34" width="9" height="34" rx="4" id="legL"/>
+        <rect class="leg r" x="2" y="-34" width="9" height="34" rx="4" id="legR"/>
+        <rect x="-14" y="-82" width="28" height="52" rx="10" id="body"/>
+        <circle cx="0" cy="-97" r="15" fill="#f1c7a3"/>
+        <line x1="14" y1="-60" x2="30" y2="-52" stroke="#182033" stroke-width="4" stroke-linecap="round"/>
+        <path d="M28 -52 H94 L87 -18 H35 Z" fill="#ffffff" fill-opacity=".75" stroke="#182033" stroke-width="3" stroke-linejoin="round"/>
+        <circle cx="42" cy="-8" r="6" fill="#182033"/><circle cx="80" cy="-8" r="6" fill="#182033"/>
+        <g id="cartItems"></g>
+        <g id="glass" opacity="0">
+          <circle cx="62" cy="-44" r="20" fill="#fff" fill-opacity=".5" stroke="#182033" stroke-width="4"/>
+          <line x1="76" y1="-30" x2="94" y2="-12" stroke="#182033" stroke-width="5" stroke-linecap="round"/>
+        </g>
+        <g id="bubble" opacity="0">
+          <rect x="-44" y="-150" width="88" height="28" rx="14" fill="#182033"/>
+          <text id="bubbleTxt" x="0" y="-131" text-anchor="middle" font-size="14" font-weight="700" fill="#fff"></text>
+        </g>
+      </g>
+      <g id="fx"></g>
+    </svg>
+
+    <div class="overlay" id="overlay"></div>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="caption" id="caption" aria-live="polite"></div>
+    <div class="controls">
+      <button id="play" class="on"></button>
+      <button id="again" data-ur="↺ Dobara" data-en="↺ Replay"></button>
+      <button id="next" data-ur="Agla ▶▶" data-en="Next ▶▶"></button>
+      <span class="sp"><span data-ur="Raftaar" data-en="Speed"></span>
+        <button data-speed="0.6">0.6x</button><button data-speed="1" class="on">1x</button><button data-speed="1.6">1.6x</button>
+      </span>
+    </div>
+  </div>
+
+    <div class="card panel">
+      <h2 data-ur="5 agents (ek ke baad ek)" data-en="5 agents (one after another)"></h2>
+      <div id="agents"></div>
+    </div>
+  </div>
+    <div class="card panel">
+      <h2 data-ur="Risk score: 3 nishaniyan" data-en="Risk score: 3 signs"></h2>
+      <div id="signs"></div>
+      <div class="meter"><i id="fill"></i></div>
+      <div class="scale"><span style="left:15%">Pass</span><span style="left:30%">30</span><span style="left:45%">Spot check</span><span style="left:60%">60</span><span style="left:80%">Re-scan</span></div>
+      <div class="total"><span class="num" id="num">0</span><span class="badge" id="badge">-</span></div>
+    </div>
+  </div>
+  <p class="note" data-ur="Yaad rakhein: alag basket chori ka saboot nahi hai. System sirf kehta hai 'check kar lo'. Points hum ne khud rakhe hain, asli chori ke data se nahi seekhe."
+     data-en="Remember: an unusual basket is not proof of theft. The system only says 'check'. We chose the points ourselves; they were not learned from real theft data."></p>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const SVGNS = "http://www.w3.org/2000/svg";
+let lang = "ur", speed = 1, paused = false, runId = 0, current = 0;
+const L = (o) => (typeof o === "string" ? o : o[lang]);
+
+const VERDICT = {
+  pass:   { icon: "✓", label: "Pass",       color: "#0aac23" },
+  spot:   { icon: "◐", label: "Spot check", color: "#fbb315" },
+  rescan: { icon: "✕", label: "Re-scan",    color: "#dc3c3d" },
+};
+const AGENTS = [
+  { name: "Receipt Reader",  tech: "regex" },
+  { name: "Product Matcher", tech: "Levenshtein" },
+  { name: "Basket Miner",    tech: "Apriori" },
+  { name: "Risk Scorer",     tech: { ur: "3 nishaniyan", en: "3 signs" } },
+  { name: "Cashier Advisor", tech: "LLM (Gemini)" },
+];
+const SIGNS = [
+  { pts: 40, t: { ur: "Zyada waqt, kam cheezein", en: "Long visit, few items" },
+    rule: { ur: "20 min ya zyada, aur 3 ya kam cheezein", en: "20 min or more, and 3 items or fewer" } },
+  { pts: 30, t: { ur: "Scan kar ke hatana", en: "Scanned, then removed" },
+    rule: { ur: "2 ya zyada cheezein hatayin", en: "2 or more items removed" } },
+  { pts: 20, t: { ur: "Aam basket se bohat chhoti", en: "Much smaller than usual" },
+    rule: { ur: "Aam basket ke aadhe se bhi kam", en: "Less than half the usual basket" } },
+];
+const SHELF_X = [240, 420, 600];
+const SHELF_NAME = ["Dairy", "Bakery", "Drinks"];
+
+const SCENES = [
+  { kind: "problem", chip: { ur: "Masla", en: "The problem" } },
+  { kind: "shop", chip: { ur: "1. Normal", en: "1. Normal" }, who: "Ali", color: "#257de0", minutes: 11, usual: 3,
+    items: [{ n: "whole milk", typed: "Whole Mlk", s: 0, c: "#5aa9f0" }, { n: "rolls/buns", s: 1, c: "#e9a23b" }, { n: "soda", s: 2, c: "#e25c5c" }],
+    removed: [],
+    miner: { ur: "Doodh aur bun wale aksar yogurt bhi lete hain", en: "People with milk and buns often buy yogurt too" },
+    intro: { ur: "Ye Ali hai. Aaj woh aam si shopping karne aaya hai.", en: "This is Ali. Today he is doing a normal shop." },
+    end: { ur: "Pass: Ali seedha bahar. Na line, na dobara scan. Cashier Advisor ki zaroorat hi nahi pari.",
+           en: "Pass: Ali walks straight out. No queue, no re-scan. The Cashier Advisor was not even needed." } },
+  { kind: "shop", chip: { ur: "2. Zyada waqt", en: "2. Long visit" }, who: "Sara", f: true, color: "#8a5cd6", minutes: 30, usual: null,
+    items: [{ n: "chocolate", s: 1, c: "#8b5a3c" }, { n: "butter", s: 0, c: "#f0cf4a" }],
+    removed: [],
+    miner: { ur: "Butter wale aksar sabziyan bhi lete hain", en: "People with butter often buy vegetables too" },
+    intro: { ur: "Ye Sara hai. Woh pehli dafa aayi hai, is liye us ki aam basket maloom nahi.", en: "This is Sara. It is her first visit, so her usual basket is not known." },
+    end: { ur: "Spot check: cashier sirf 1-2 cheezein receipt se mila leta hai. Sab theek, Sara bahar.",
+           en: "Spot check: the cashier checks just 1 or 2 items against the receipt. All fine, Sara leaves." } },
+  { kind: "shop", chip: { ur: "3. Scan kar ke hatana", en: "3. Scan and remove" }, who: "Bilal", color: "#d9653b", minutes: 28, usual: 3,
+    items: [{ n: "whole milk", s: 0, c: "#5aa9f0" }, { n: "yogurt", typed: "Yoghurt", s: 0, c: "#b9dcf7" }, { n: "sausage", s: 1, c: "#c7534f" }],
+    removed: [{ n: "coffee", s: 2, c: "#6b4a34" }, { n: "cheese", s: 0, c: "#f0cf4a" }, { n: "juice", s: 2, c: "#f08a3c" }],
+    miner: { ur: "Doodh aur yogurt wale aksar sabziyan bhi lete hain", en: "People with milk and yogurt often buy vegetables too" },
+    intro: { ur: "Ye Bilal hai. Aaj us ki shopping thori alag hai.", en: "This is Bilal. His shop today is a bit different." },
+    end: { ur: "Re-scan: cashier poori basket dobara scan karta hai. Yaad rahe, ye chori ka saboot nahi, sirf check hai.",
+           en: "Re-scan: the cashier scans the whole basket again. Remember, this is not proof of theft, only a check." } },
+  { kind: "shop", chip: { ur: "4. Chhoti basket", en: "4. Small basket" }, who: "Hina", f: true, color: "#2a9d8f", minutes: 6, usual: 6,
+    items: [{ n: "whole milk", s: 0, c: "#5aa9f0" }, { n: "yogurt", s: 0, c: "#b9dcf7" }],
+    removed: [],
+    miner: { ur: "Doodh aur yogurt wale aksar sabziyan bhi lete hain", en: "People with milk and yogurt often buy vegetables too" },
+    intro: { ur: "Ye Hina hai. Woh aam tor par 6 cheezein leti hai, aaj jaldi mein hai.", en: "This is Hina. She usually buys 6 items, but today she is in a hurry." },
+    end: { ur: "Pass: sirf ek halki nishani (20) kaafi nahi. Koi sirf doodh lene aaye to woh chor nahi hota.",
+           en: "Pass: one weak sign (20) is not enough. Someone who only came for milk is not a thief." } },
+  { kind: "summary", chip: { ur: "Khulasa", en: "Summary" } },
+];
+
+// ---------- small helpers ----------
+function svg(tag, attrs, parent) {
+  const el = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(el);
+  return el;
+}
+function sleep(ms) {                      // waits, respects pause, stops when another part starts
+  const my = runId;
+  return new Promise((resolve, reject) => {
+    let left = ms / speed, last = Date.now();
+    const timer = setInterval(() => {
+      const now = Date.now();
+      if (my !== runId) { clearInterval(timer); reject(new Error("stopped")); return; }
+      if (!paused) left -= now - last;
+      last = now;
+      if (left <= 0) { clearInterval(timer); resolve(); }
+    }, 40);
+  });
+}
+function say(text) { $("caption").textContent = L(text); }
+function prog(f) { $("prog").style.width = Math.round(f * 100) + "%"; }
+
+let custX = -130;
+function placeCust(x) { custX = x; $("cust").style.transition = "none"; $("cust").style.transform = `translate(${x}px, 330px)`; $("cust").getBoundingClientRect(); }
+async function walkTo(x) {
+  const ms = Math.max(350, Math.abs(x - custX) * 4.2);
+  $("cust").classList.add("walk");
+  $("cust").style.transition = `transform ${ms / speed}ms linear`;
+  $("cust").style.transform = `translate(${x}px, 330px)`;
+  custX = x;
+  try { await sleep(ms); } finally { $("cust").classList.remove("walk"); }
+}
+async function fly(x1, y1, x2, y2, color, ms = 600) {
+  const r = svg("rect", { x: -9, y: -9, width: 18, height: 18, rx: 4, fill: color, stroke: "#182033", "stroke-width": 1.5 }, $("fx"));
+  r.style.transform = `translate(${x1}px, ${y1}px)`;
+  r.getBoundingClientRect();
+  r.style.transition = `transform ${ms / speed}ms ease-in-out`;
+  r.style.transform = `translate(${x2}px, ${y2}px)`;
+  try { await sleep(ms); } finally { r.remove(); }
+}
+const slot = (i) => ({ x: 44 + (i % 3) * 17, y: -29 - Math.floor(i / 3) * 17 });
+function addCartItem(color) {
+  const i = $("cartItems").children.length, p = slot(i);
+  svg("rect", { x: p.x - 8, y: p.y - 8, width: 16, height: 16, rx: 4, fill: color, stroke: "#182033", "stroke-width": 1.5 }, $("cartItems"));
+}
+async function bubble(text, ms = 700) {
+  $("bubbleTxt").textContent = text; $("bubble").setAttribute("opacity", 1);
+  try { await sleep(ms); } finally { $("bubble").setAttribute("opacity", 0); }
+}
+async function clockTo(target, ms) {
+  const start = +$("hMin").textContent, steps = Math.max(1, Math.abs(target - start));
+  for (let i = 1; i <= steps; i++) { await sleep(ms / steps); $("hMin").textContent = Math.round(start + (target - start) * i / steps); }
+}
+
+// ---------- panels ----------
+function buildStatic() {
+  SHELF_X.forEach((cx, k) => {
+    const g = svg("g", {}, $("shelves"));
+    svg("rect", { x: cx - 64, y: 112, width: 128, height: 218, rx: 6, fill: "#fff", stroke: "#b9c5d8", "stroke-width": 2 }, g);
+    const colors = [["#5aa9f0", "#b9dcf7", "#f0cf4a", "#5aa9f0"], ["#e9a23b", "#8b5a3c", "#c7534f", "#e9a23b"], ["#e25c5c", "#6b4a34", "#f08a3c", "#2a9d8f"]][k];
+    for (let row = 0; row < 3; row++) {
+      svg("rect", { x: cx - 58, y: 168 + row * 54, width: 116, height: 4, fill: "#b9c5d8" }, g);
+      for (let c = 0; c < 4; c++) svg("rect", { x: cx - 52 + c * 27, y: 146 + row * 54, width: 20, height: 22, rx: 4, fill: colors[(c + row) % 4] }, g);
+    }
+    const t = svg("text", { x: cx, y: 134, "text-anchor": "middle", class: "lbl" }, g); t.textContent = SHELF_NAME[k];
+  });
+  $("chips").innerHTML = "";
+  SCENES.forEach((s, i) => {
+    const b = document.createElement("button");
+    b.dataset.i = i; b.onclick = () => start(i);
+    $("chips").appendChild(b);
+  });
+}
+function renderStatic() {
+  document.querySelectorAll("[data-ur]").forEach((el) => { el.textContent = el.dataset[lang]; });
+  [...$("chips").children].forEach((b, i) => { b.textContent = L(SCENES[i].chip); b.classList.toggle("on", i === current); });
+  $("langUr").classList.toggle("on", lang === "ur"); $("langEn").classList.toggle("on", lang === "en");
+  $("play").textContent = paused ? L({ ur: "▶ Chalao", en: "▶ Play" }) : L({ ur: "❚❚ Roko", en: "❚❚ Pause" });
+  document.documentElement.lang = lang === "ur" ? "ur-Latn" : "en";
+}
+function resetPanels() {
+  $("agents").innerHTML = AGENTS.map((a, i) =>
+    `<div class="agent" id="ag${i}"><div class="hd"><span class="n">${i + 1}</span><b>${a.name}</b></div><em>${L(a.tech)}</em><div class="out" id="out${i}"></div></div>`).join("");
+  $("signs").innerHTML = SIGNS.map((s, i) =>
+    `<div class="sign" id="sg${i}"><span class="ic" id="ic${i}"></span><div>${L(s.t)}<small id="sd${i}">${L(s.rule)}</small></div><span class="pts" id="pt${i}">+${s.pts}</span></div>`).join("");
+  $("fill").style.width = "0"; $("num").textContent = "0";
+  $("badge").className = "badge"; $("badge").textContent = "-";
+  $("screen").setAttribute("fill", "#182033"); $("screenIcon").textContent = "";
+}
+function resetStage() {
+  $("card").classList.remove("sum");
+  $("queue").setAttribute("opacity", 0); $("cust").setAttribute("opacity", 0);
+  $("glass").setAttribute("opacity", 0); $("bubble").setAttribute("opacity", 0);
+  $("cartItems").innerHTML = ""; $("fx").innerHTML = ""; $("cust").classList.remove("walk");
+  ["hMin", "hItems", "hRem"].forEach((id) => { $(id).textContent = "0"; });
+  $("hName").textContent = "-"; $("hUsual").textContent = "-";
+  prog(0); placeCust(-130);
+}
+function agent(i, state, text) {
+  $("ag" + i).className = "agent " + state;
+  if (text !== undefined) $("out" + i).textContent = L(text);
+}
+function setVerdict(key) {
+  const v = VERDICT[key];
+  $("badge").className = "badge " + key; $("badge").textContent = v.icon + " " + v.label;
+  $("screen").setAttribute("fill", v.color); $("screenIcon").textContent = v.icon;
+}
+function score(sc) {                      // the same three rules as agents.py
+  const size = sc.items.length;
+  const hits = [sc.minutes >= 20 && size <= 3, sc.removed.length >= 2, sc.usual !== null && size < sc.usual / 2];
+  const risk = hits[0] * 40 + hits[1] * 30 + hits[2] * 20;
+  return { hits, risk, key: risk >= 60 ? "rescan" : risk >= 30 ? "spot" : "pass" };
+}
+
+// ---------- the parts of the story ----------
+async function playProblem() {
+  $("hName").textContent = "-";
+  $("queue").setAttribute("opacity", 1);
+  say({ ur: "Mart mein lambi line lagti hai, kyunki cashier har trolley ki har cheez ek ek kar ke scan karta hai.",
+        en: "Marts have long queues, because the cashier scans every item in every trolley, one by one." });
+  for (let i = 0; i < 5; i++) { await fly(770, 250, 900, 250, ["#5aa9f0", "#e9a23b", "#e25c5c", "#f0cf4a", "#2a9d8f"][i], 800); prog(0.06 * (i + 1)); }
+  $("queue").setAttribute("opacity", 0);
+  say({ ur: "Hal: customer shopping karte hue apne phone se khud scan kare. Counter par sirf QR dikhaye aur paise de.",
+        en: "The fix: customers scan items on their own phone while they shop. At the counter they just show a QR code and pay." });
+  $("cust").setAttribute("opacity", 1); $("body").setAttribute("fill", "#257de0"); $("legL").setAttribute("fill", "#1757ac"); $("legR").setAttribute("fill", "#1757ac");
+  await walkTo(200); await fly(240, 190, 200 + 44, 301, "#5aa9f0"); addCartItem("#5aa9f0"); await bubble("scan ✓", 900);
+  await walkTo(380); await fly(420, 190, 380 + 61, 301, "#e9a23b"); addCartItem("#e9a23b"); await bubble("scan ✓", 900);
+  prog(0.55);
+  say({ ur: "Lekin agar kisi ne kuch cheezein scan hi na ki hon? Aur agar har basket dobara scan karein to line wapas aa jayegi.",
+        en: "But what if someone did not scan a few items? And if we re-scan every basket, the queue comes back." });
+  await walkTo(700); await sleep(3600); prog(0.75);
+  say({ ur: "Is liye 5 AI agents har basket ko dekhte hain aur cashier ko teen mein se ek baat batate hain: Pass, Spot check, ya Re-scan.",
+        en: "So 5 AI agents look at every basket and tell the cashier one of three things: Pass, Spot check, or Re-scan." });
+  for (let i = 0; i < 5; i++) { agent(i, "active"); await sleep(650); agent(i, "done"); }
+  for (const key of ["pass", "spot", "rescan"]) { setVerdict(key); await sleep(1100); }
+  prog(1); await sleep(900);
+}
+
+async function playShop(sc) {
+  const r = score(sc), size = sc.items.length;
+  $("hName").textContent = sc.who;
+  $("hUsual").textContent = sc.usual === null ? L({ ur: "maloom nahi (naya)", en: "not known (new)" }) : sc.usual + L({ ur: " cheezein", en: " items" });
+  $("body").setAttribute("fill", sc.color); $("legL").setAttribute("fill", "#3b4760"); $("legR").setAttribute("fill", "#3b4760");
+  $("cust").setAttribute("opacity", 1);
+  say(sc.intro);
+  await walkTo(70); await sleep(1700); prog(0.05);
+
+  // shopping: scan each item and put it in the cart
+  say({ ur: `${sc.who} har cheez phone se scan kar ke cart mein ${sc.f ? "daalti" : "daalta"} hai.`, en: `${sc.who} scans each item with the phone and puts it in the cart.` });
+  let minute = 0;
+  for (const item of sc.items) {
+    const cx = SHELF_X[item.s];
+    await walkTo(cx - 60);
+    const p = slot($("cartItems").children.length);
+    await fly(cx, 190, custX + p.x, 330 + p.y, item.c);
+    addCartItem(item.c); $("hItems").textContent = $("cartItems").children.length;
+    minute += 2; $("hMin").textContent = minute;
+    await bubble("scan ✓");
+  }
+  prog(0.25);
+
+  // scanned, then removed
+  if (sc.removed.length) {
+    say({ ur: `Phir ${sc.who} ${sc.removed.length} cheezein scan karta hai, aur thori der baad unhe list se hata deta hai.`,
+          en: `Then ${sc.who} scans ${sc.removed.length} more items, and a little later removes them from the list.` });
+    for (const item of sc.removed) {
+      const cx = SHELF_X[item.s];
+      await walkTo(cx - 60);
+      const p = slot($("cartItems").children.length);
+      await fly(cx, 190, custX + p.x, 330 + p.y, item.c, 500);
+      addCartItem(item.c); $("hItems").textContent = $("cartItems").children.length;
+      await bubble("scan ✓", 450);
+      $("cartItems").lastChild.remove(); $("hItems").textContent = $("cartItems").children.length;
+      $("hRem").textContent = +$("hRem").textContent + 1;
+      minute += 2; $("hMin").textContent = minute;
+      await Promise.all([fly(custX + p.x, 330 + p.y, cx, 190, item.c, 500), bubble(L({ ur: "hata di", en: "removed" }), 600)]);
+    }
+  }
+  prog(0.38);
+
+  // a long visit: the clock keeps running
+  if (sc.minutes - minute > 8) {
+    say({ ur: `${sc.who} store mein poore ${sc.minutes} minute ${sc.f ? "guzaarti" : "guzaarta"} hai, lekin cart mein sirf ${size} cheezein hain.`,
+          en: `${sc.who} spends ${sc.minutes} minutes in the store, but the cart has only ${size} items.` });
+    await Promise.all([clockTo(sc.minutes, 3600), (async () => { await walkTo(140); await walkTo(520); await walkTo(300); })()]);
+  } else {
+    await clockTo(sc.minutes, 600);
+  }
+  prog(0.48);
+
+  // at the counter: the agents run
+  await walkTo(700);
+  say({ ur: "Counter par sirf QR dikhana hai. Ab 5 agents basket ko check karte hain.", en: "At the counter there is only a QR code to show. Now the 5 agents check the basket." });
+  await bubble("QR", 1500);
+
+  agent(0, "active"); await sleep(1500);
+  agent(0, "done", { ur: `${size} lines parhin: naam, tadaad, qeemat`, en: `Read ${size} lines: name, quantity, price` });
+  const typo = sc.items.find((it) => it.typed);
+  agent(1, "active"); await sleep(1500);
+  agent(1, "done", typo ? { ur: `"${typo.typed}" → "${typo.n}" (spelling theek ki)`, en: `"${typo.typed}" → "${typo.n}" (spelling fixed)` }
+                        : { ur: "Saare naam catalog mein mil gaye", en: "All names found in the catalog" });
+  agent(2, "active"); await sleep(1500);
+  agent(2, "done", sc.miner);
+  prog(0.62);
+
+  agent(3, "active");
+  say({ ur: "Risk Scorer teen nishaniyan dekhta hai. Har nishani ke points hain.", en: "The Risk Scorer checks three signs. Each sign has points." });
+  await sleep(1800);
+  const detail = [
+    { ur: `${sc.minutes} min, ${size} cheezein`, en: `${sc.minutes} min, ${size} items` },
+    { ur: `${sc.removed.length} cheezein hatayin`, en: `${sc.removed.length} items removed` },
+    sc.usual === null ? { ur: "Naya customer, aam basket maloom nahi", en: "New customer, usual basket not known" }
+                      : { ur: `Aam: ${sc.usual}, aaj: ${size}`, en: `Usual: ${sc.usual}, today: ${size}` },
+  ];
+  let total = 0;
+  for (let i = 0; i < 3; i++) {
+    $("sg" + i).className = "sign check"; $("sd" + i).textContent = L(detail[i]);
+    await sleep(1400);
+    if (r.hits[i]) { total += SIGNS[i].pts; $("sg" + i).className = "sign hit"; $("ic" + i).textContent = "✓"; }
+    else { $("sg" + i).className = "sign miss"; $("ic" + i).textContent = "–"; $("pt" + i).textContent = "+0"; }
+    $("fill").style.width = total + "%"; $("num").textContent = total;
+    await sleep(700);
+  }
+  setVerdict(r.key);
+  agent(3, "done", { ur: `Score ${r.risk} → ${VERDICT[r.key].label}`, en: `Score ${r.risk} → ${VERDICT[r.key].label}` });
+  say(r.key === "pass" ? { ur: `Score ${r.risk}, yani 30 se kam. Faisla: Pass.`, en: `Score ${r.risk}, which is below 30. Decision: Pass.` }
+    : r.key === "spot" ? { ur: `Score ${r.risk}, yani 30 ya zyada lekin 60 se kam. Faisla: Spot check.`, en: `Score ${r.risk}, which is 30 or more but below 60. Decision: Spot check.` }
+                       : { ur: `Score ${r.risk}, yani 60 ya zyada. Faisla: Re-scan.`, en: `Score ${r.risk}, which is 60 or more. Decision: Re-scan.` });
+  prog(0.8); await sleep(3000);
+
+  // the graph picks a path
+  if (r.key === "pass") {
+    agent(4, "skip", { ur: "Skip: basket Pass ho gayi, graph yahin khatam", en: "Skipped: the basket passed, the graph ends here" });
+    await sleep(1400);
+  } else {
+    agent(4, "active"); await sleep(1700);
+    agent(4, "done", { ur: "Cashier ke liye narm lehje mein paigham likha, wajah ke sath", en: "Wrote a polite message for the cashier, with the reason" });
+    await sleep(1000);
+  }
+  say(sc.end); prog(0.9);
+
+  // what the cashier does
+  if (r.key === "spot") {
+    $("glass").setAttribute("opacity", 1); await sleep(2600); $("glass").setAttribute("opacity", 0);
+  } else if (r.key === "rescan") {
+    const kids = [...$("cartItems").children];
+    for (let i = 0; i < kids.length; i++) {
+      const p = slot(i), color = kids[i].getAttribute("fill");
+      kids[i].setAttribute("opacity", 0);
+      await fly(custX + p.x, 330 + p.y, 850, 250, color, 450);
+      await fly(850, 250, custX + p.x, 330 + p.y, color, 450);
+      kids[i].setAttribute("opacity", 1);
+    }
+  } else {
+    await sleep(1200);
+  }
+  await walkTo(1010);
+  prog(1); await sleep(2200);
+}
+
+async function playSummary() {
+  const rows = [[0, 0, 0], [0, 0, 1], [0, 1, 0], [1, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 0], [1, 1, 1]];
+  const yes = '<td class="c">✓</td>', no = '<td class="c">–</td>';
+  $("overlay").innerHTML =
+    `<h2>${L({ ur: "Khulasa: saari 8 soortein", en: "Summary: all 8 cases" })}</h2>
+     <p>${L({ ur: "30 se kam = Pass. 30 ya zyada = Spot check. 60 ya zyada = Re-scan.", en: "Below 30 = Pass. 30 or more = Spot check. 60 or more = Re-scan." })}</p>
+     <table><thead><tr><th>${L(SIGNS[0].t)} (+40)</th><th>${L(SIGNS[1].t)} (+30)</th><th>${L(SIGNS[2].t)} (+20)</th>
+     <th>Score</th><th>${L({ ur: "Faisla", en: "Decision" })}</th></tr></thead><tbody>` +
+    rows.map((h) => {
+      const risk = h[0] * 40 + h[1] * 30 + h[2] * 20, key = risk >= 60 ? "rescan" : risk >= 30 ? "spot" : "pass";
+      return `<tr>${h.map((x) => (x ? yes : no)).join("")}<td class="num">${risk}</td>
+              <td><span class="badge ${key}">${VERDICT[key].icon} ${VERDICT[key].label}</span></td></tr>`;
+    }).join("") + "</tbody></table>";
+  $("card").classList.add("sum");
+  say({ ur: "Bas itna hi: teen nishaniyan, un ke points jama karo, aur score se faisla. Alag basket chori ka saboot nahi, sirf check ki wajah hai.",
+        en: "That is all: three signs, add their points, and the score gives the decision. An unusual basket is not proof of theft, only a reason to check." });
+  prog(1);
+}
+
+async function start(i) {
+  runId++; const my = runId;
+  current = i; paused = false;
+  resetStage(); resetPanels(); renderStatic();
+  const sc = SCENES[i];
+  try {
+    if (sc.kind === "problem") await playProblem();
+    else if (sc.kind === "shop") await playShop(sc);
+    else { await playSummary(); return; }
+    if (my === runId && i + 1 < SCENES.length) start(i + 1);     // plays on like a video
+  } catch (e) { if (e.message !== "stopped") throw e; }
+}
+
+// ---------- controls ----------
+$("play").onclick = () => { paused = !paused; renderStatic(); };
+$("again").onclick = () => start(current);
+$("next").onclick = () => start((current + 1) % SCENES.length);
+$("langUr").onclick = () => { lang = "ur"; start(current); };
+$("langEn").onclick = () => { lang = "en"; start(current); };
+document.querySelectorAll("[data-speed]").forEach((b) => {
+  b.onclick = () => { speed = +b.dataset.speed; document.querySelectorAll("[data-speed]").forEach((x) => x.classList.toggle("on", x === b)); };
+});
+document.addEventListener("keydown", (e) => { if (e.code === "Space" && e.target.tagName !== "BUTTON") { e.preventDefault(); $("play").click(); } });
+
+buildStatic();
+start(new URLSearchParams(location.search).get("part") | 0);
+</script>
+</body>
+</html>
